@@ -5,13 +5,13 @@ import { mcpServersForTurn, mcpTools } from "../integrations/mcp";
 import { externalOutput, SEARCH_INLINE_RESULT_CHARS, type OutputSession } from "../lib/external-output";
 import { discovery } from "../integrations/discovery";
 import { dispatcher } from "../integrations/dispatch";
-import { scheduledTurn, unifiedTurn } from "../integrations/flag";
+import { scheduledTurn } from "../integrations/turn";
 import { servicePermissions } from "../integrations/manage";
 import { connection, connectInput, describeInput, execution, executeInput, management, manageInput, searchInput } from "../integrations/routing";
-import { adsForTurn, adsTools } from "./ads";
-import { connectorsForTurn, connectorTools } from "./connectors";
-import { customApisForTurn } from "./custom_api";
-import { socialForTurn, socialTools } from "./social";
+import { adsForTurn, adsTools } from "../integrations/ads";
+import { connectorsForTurn, connectorTools } from "../integrations/connectors";
+import { customApisForTurn } from "../integrations/api-requests";
+import { socialForTurn, socialTools } from "../integrations/social";
 
 // Only handlers capture a session. Descriptions and schemas never include an account or the current speaker.
 const definitions = {
@@ -44,7 +44,7 @@ const definitions = {
   connect: {
     description: "Connect, reconnect or disconnect an account when requested. Use service for apps and platform for social or ads. " +
       "For ads specify source ads (meta, instagram, google, tiktok, linkedin, microsoft, pinterest, reddit), force for a new sign-in. " +
-      "Use twitter for X and googlebusiness for Google Business Profile. Team app accounts, social and ads require a team admin (when the speaker is not an admin, tell them to ask an admin instead of calling this tool). Pass source and targetId for disconnect, or reconnectAccountId for social reconnect. " +
+      "Use twitter for X and googlebusiness for Google Business Profile. Any member can add an app account, personal or team. Social and ad accounts require a team admin (when the speaker is not an admin, tell them to ask an admin instead of calling this tool). Pass source and targetId for disconnect, or reconnectAccountId for social reconnect. " +
       "For apps use exact account label and scope for existing accounts, another for an additional account. Leave unspecified scope open for sign-in. " +
       "To add a REST API for an admin (formerly create_custom_api), use source custom_api with draft: name, public HTTPS baseUrl, allowedMethods, authType, and authMeta headerName for api_key_header, queryParam for api_key_query or hmacHeader and hmacAlgorithm for hmac. Give them the returned 24-hour setup link, where the key is entered. MCP servers are added and signed in to on the Integrations page only. " +
       "Pass language. Never request secrets or paste sign-in URLs. A private sign-in card is pending until the tool confirms success.",
@@ -62,8 +62,8 @@ const definitions = {
 export function integrationTools(env = process.env, session?: OutputSession, options: { scheduled?: boolean; entries?: Record<string, unknown> } = {}) {
   const scheduled = !!options.scheduled;
   const entries = options.entries ?? {
-    ...connectorTools(env, session, { scheduled, unified: true }), ...adsTools(env, session, { scheduled, unified: true }),
-    ...socialTools(env, session, { scheduled, unified: true }),
+    ...connectorTools(env, session, { scheduled }), ...adsTools(env, session, { scheduled }),
+    ...socialTools(env, session, { scheduled }),
   };
   if (!Object.keys(entries).length) return null;
   const caller = session?.auth.current;
@@ -104,9 +104,8 @@ export function integrationTools(env = process.env, session?: OutputSession, opt
 }
 
 export default defineDynamic(async ctx => {
-  if (!await unifiedTurn(ctx)) return null;
   const [oomol, ads, social, servers, apis] = await Promise.all([
-    connectorsForTurn(ctx, true), adsForTurn(ctx, true), socialForTurn(ctx, true), mcpServersForTurn(ctx), customApisForTurn(ctx, true),
+    connectorsForTurn(ctx), adsForTurn(ctx), socialForTurn(ctx), mcpServersForTurn(ctx), customApisForTurn(ctx),
   ]);
   const scheduled = scheduledTurn(ctx);
   // A team's chats keep the same tools before its first server or API. An external room gets them once something is open to it.

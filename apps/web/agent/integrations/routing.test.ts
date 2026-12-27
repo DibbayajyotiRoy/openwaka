@@ -4,12 +4,8 @@ import { createRequire } from "node:module";
 import { db, tables } from "@waka/db";
 import { dropTestOrgs, makeTestOrg } from "@waka/db/testing";
 import dynamic, { integrationTools } from "../tools/integrations";
-import dynamicAds from "../tools/ads";
-import dynamicSocial from "../tools/social";
-import dynamicConnectors from "../tools/connectors";
 import { turnChatAudience } from "../lib/chat-audience";
 import { memberAuth } from "../lib/whatsapp-auth";
-import { unifiedTurn } from "./flag";
 import { connection, underlyingName } from "./routing";
 
 const eve = createRequire(createRequire(import.meta.url).resolve("eve/tools"));
@@ -36,6 +32,19 @@ test("new sign-ins prefer native services while existing app connections remain 
     { name: "ads_connect", input: { platform: "meta", adAccountIds: ["act_1"], force: true } });
   assert.deepEqual(connection({ action: "reconnect", source: "social", platform: "x", targetId: "acc_A" }),
     { name: "social_connect", input: { platform: "twitter", reconnectAccountId: "acc_A" } });
+  // App-account follow-ups from missingAccessAdvice (missingPermission / another) keep the app route even on overlapping platforms.
+  assert.deepEqual(
+    connection({ action: "connect", service: "youtube", source: "oomol", scope: "personal", missingPermission: true }),
+    { name: "connector_connect", input: { service: "youtube", scope: "personal", missingPermission: true } },
+  );
+  assert.deepEqual(
+    connection({ action: "connect", service: "youtube", source: "oomol", another: true }),
+    { name: "connector_connect", input: { service: "youtube", another: true } },
+  );
+  assert.deepEqual(
+    connection({ action: "connect", service: "google_ads", source: "oomol", scope: "personal", missingPermission: true }),
+    { name: "connector_connect", input: { service: "google_ads", scope: "personal", missingPermission: true } },
+  );
   assert.equal(underlyingName({ name: "integration_execute", input: { actionId: "ads:report" } }), "ads_execute");
   assert.equal(underlyingName({ name: "integration_connect", input: { action: "disconnect", source: "social", targetId: "acc_X" } }), "social_disconnect");
   assert.equal(underlyingName({ name: "integration_manage", input: { action: "update_permissions" } }), "connector_update_tool_permissions");
@@ -54,20 +63,13 @@ test("new sign-ins prefer native services while existing app connections remain 
   assert.equal(connection({ action: "reconnect", service: "linkedin", source: "oomol", account: "Mine" }, teamsChat).name, "connector_connect");
 });
 
-test("a turn registers just one surface and omits management for scheduled runs", async t => {
+test("a turn registers the five integration tools and omits management for scheduled runs", async t => {
   const previous = process.env;
-  process.env = { ...previous, WAKA_FLAG_UNIFIED_INTEGRATIONS: "other,org", AISA_API_KEY: "fixture", OOMOL_PERSONAL_API_KEY: "fixture" };
+  process.env = { ...previous, AISA_API_KEY: "fixture", OOMOL_PERSONAL_API_KEY: "fixture" };
   t.after(() => { process.env = previous; });
   const ctx = { session: { auth: { current: memberAuth("waka-web", { orgId: "org", userId: "a", memberId: "b" }) } } };
   const load = (tool: unknown) => dynamicEvaluate(tool)(ctx);
-  const legacy = [dynamicAds, dynamicSocial, dynamicConnectors];
-  for (const flag of ["other,org", "1", "0", "other", ""]) {
-    process.env.WAKA_FLAG_UNIFIED_INTEGRATIONS = flag;
-    const on = flag === "1" || flag.includes(",org");
-    assert.equal(Object.keys(await load(dynamic) ?? {}).length, on ? 5 : 0);
-    for (const entry of legacy) assert.equal(!!await load(entry), !on);
-  }
-  process.env.WAKA_FLAG_UNIFIED_INTEGRATIONS = "1";
+  assert.deepEqual(Object.keys(await load(dynamic)), ["integration_search", "integration_describe", "integration_execute", "integration_connect", "integration_manage"]);
   Object.assign(ctx.session.auth.current.attributes, { scheduledOccurrenceId: "task" });
   const scheduled = await load(dynamic);
   assert.deepEqual(Object.keys(scheduled), ["integration_search", "integration_describe", "integration_execute"]);
@@ -76,9 +78,9 @@ test("a turn registers just one surface and omits management for scheduled runs"
   await assert.rejects(async () => restricted.integration_execute.execute({ actionId: "social:createPost" }, {} as never), /unavailable/);
 });
 
-test("unified integrations evaluation never calls ctx.memo twice with the same key on Slack or Teams", async t => {
+test("integration tools evaluation never calls ctx.memo twice with the same key on Slack or Teams", async t => {
   const previous = process.env;
-  process.env = { ...previous, WAKA_FLAG_UNIFIED_INTEGRATIONS: "1", AISA_API_KEY: "fixture", OOMOL_PERSONAL_API_KEY: "fixture" };
+  process.env = { ...previous, AISA_API_KEY: "fixture", OOMOL_PERSONAL_API_KEY: "fixture" };
   t.after(() => { process.env = previous; });
 
   // Matches Eve's openMemos invariant: duplicate key in one defineDynamic evaluation throws REACTION_FAILED.
@@ -112,7 +114,6 @@ test("unified integrations evaluation never calls ctx.memo twice with the same k
     const ctx = { session: { auth: { current: auth } }, turn: { id: "turn-1" }, memo };
     await assert.doesNotReject(() => dynamicEvaluate(dynamic)(ctx), `${label} should not duplicate ctx.memo keys`);
     assert.equal(calls.filter(k => k.includes('"chat-audience"')).length, expectedAudienceMemos, `${label} chat-audience memo count`);
-    assert.equal(calls.filter(k => k.includes('"unified-integrations"')).length, 1, `${label} unified-integrations memo count`);
     if (label === "web") for (const key of ["integration-mcp-servers", "custom-apis"]) assert.equal(calls.filter(k => k.includes(`"${key}"`)).length, 1, key);
   }
 
@@ -120,13 +121,11 @@ test("unified integrations evaluation never calls ctx.memo twice with the same k
   const slackAuth = memberAuth("waka-slack", { orgId: "org", userId: "u1", memberId: "m1" }, { slackTeamId: "T1", slackThreadId: "C1:1.0", slackUserId: "U1" });
   const eval1 = strictMemo();
   const ctx1 = { session: { auth: { current: slackAuth } }, turn: { id: "turn-2" }, memo: eval1.memo };
-  await Promise.all([turnChatAudience(ctx1), turnChatAudience(ctx1), unifiedTurn(ctx1 as never), unifiedTurn(ctx1 as never)]);
+  await Promise.all([turnChatAudience(ctx1), turnChatAudience(ctx1)]);
   assert.equal(eval1.calls.filter(k => k.includes('"chat-audience"')).length, 1);
-  assert.equal(eval1.calls.filter(k => k.includes('"unified-integrations"')).length, 1);
 
   const eval2 = strictMemo();
   const ctx2 = { session: { auth: { current: slackAuth } }, turn: { id: "turn-2" }, memo: eval2.memo };
-  await Promise.all([turnChatAudience(ctx2), unifiedTurn(ctx2 as never)]);
+  await turnChatAudience(ctx2);
   assert.equal(eval2.calls.filter(k => k.includes('"chat-audience"')).length, 1);
-  assert.equal(eval2.calls.filter(k => k.includes('"unified-integrations"')).length, 1);
 });
