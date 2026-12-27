@@ -6,7 +6,7 @@ import { defaultConnectorToolPolicy } from "../lib/connector-approval";
 import { requireMember } from "../lib/tool-support";
 import { connectorAudience, visibleConnectorAccounts } from "../tools/connectors";
 import type { Dispatch } from "./dispatch";
-import { actionSource, type describeInput, type searchInput } from "./routing";
+import { actionSource, notConfigured, type describeInput, type searchInput } from "./routing";
 
 type Service = "social" | "ads";
 type Row = Record<string, unknown>;
@@ -40,13 +40,28 @@ async function teamAccounts(d: Dispatch, ctx: ToolContext, source: Service, plat
 
 export function discovery(d: Dispatch, scheduled: boolean, aisaConfigured = true) {
   async function search(input: z.infer<typeof searchInput>, ctx: ToolContext) {
-    const { query, source, effect, limit = 10 } = input;
-    const service = (input.service ?? input.platform)?.toLowerCase().replace(/[ -]+/g, "_");
-    const preferred = service && preferredPlatform(service, source);
+    const { query, source, effect } = input;
+    const limit = input.limit ?? (source === "mcp" || source === "custom_api" ? (query ? 20 : 50) : 10);
+    const catalogLimit = Math.min(limit, 20);
+    const named = input.service ?? input.platform;
+    const service = named?.toLowerCase().replace(/[ -]+/g, "_");
+    const preferred = service && preferredPlatform(service, source === "mcp" || source === "custom_api" ? undefined : source);
+    if ((source === "social" || source === "ads") && !aisaConfigured) throw new Error(notConfigured);
     const readOnly = scheduled || effect === "read";
-    const providers = ["social", "ads", "oomol"] as const;
+    const providers = ["social", "ads", "oomol", "mcp", "custom_api"] as const;
     const settled = await Promise.allSettled(providers.map(async provider => {
       if (source && provider !== source) return;
+      if (provider === "mcp" || provider === "custom_api") {
+        if (!d.has(provider + "_search")) {
+          if (source) throw new Error("This integration is unavailable in this chat.");
+          return;
+        }
+        return await d.run(provider + "_search", { query, service: named, effect, limit, only: !!source }, ctx) as {
+          accounts: Row[]; actions: Row[]; remaining?: number; unavailable: string[];
+        };
+      }
+      // Only a team's own server or API can have such a name.
+      if (service && !/^[a-z0-9_]+$/.test(service)) return;
       if (provider === "oomol") {
         if (!d.has("connector_search_actions") || service === "aisa") return;
         const overlap = aisaConfigured && preferred && preferred.source !== "oomol" ? preferred : null;
@@ -58,14 +73,15 @@ export function discovery(d: Dispatch, scheduled: boolean, aisaConfigured = true
         if (overlap && !accounts.length) return;
         const services = overlap ? [...new Set(accounts.map(a => a.service))] : [service];
         const catalogs = await Promise.all(services.map(service => query
-          ? d.run("connector_search_actions", { q: query, service, limit }, ctx)
+          ? d.run("connector_search_actions", { q: query, service, limit: catalogLimit }, ctx)
           : service ? d.run("connector_list_actions", { service }, ctx) : { actions: [] }));
-        const actions = catalogs.flatMap(result => rows(result.actions)).filter(a => {
+        const matched = catalogs.flatMap(result => rows(result.actions)).filter(a => {
           const slug = String(a.service);
           return slug !== "aisa" && (!aisaConfigured || preferredPlatform(slug).source === "oomol" || accounts.some(t => t.service === slug)) &&
             (!effect || (a.operationType === "read") === (effect === "read"));
-        }).slice(0, limit).map(a => ({ ...a, source: provider, actionId: a.actionId ?? a.id }));
-        return { accounts, actions };
+        });
+        const actions = matched.slice(0, catalogLimit).map(a => ({ ...a, source: provider, actionId: a.actionId ?? a.id }));
+        return { accounts, actions, remaining: Math.max(0, matched.length - actions.length), unavailable: [] };
       }
       if (!d.has(provider + "_search_operations")) return;
       const route = service && preferredPlatform(service, provider);
@@ -73,18 +89,20 @@ export function discovery(d: Dispatch, scheduled: boolean, aisaConfigured = true
       const platform = route ? route.platform : undefined;
       const accounts = await teamAccounts(d, ctx, provider, platform);
       const result = query ? await d.run(provider + "_search_operations", {
-        q: query, platform, limit, effect: readOnly ? "read" : provider === "social" ? effect : undefined,
+        q: query, platform, limit: catalogLimit, effect: readOnly ? "read" : provider === "social" ? effect : undefined,
       }, ctx) : { operations: [] };
       const actions = rows(result.operations).filter(a => !effect || (a.effect === "read") === (effect === "read"))
         .map(a => ({ ...a, source: provider, actionId: provider + ":" + a.operationId }));
-      return { accounts, actions };
+      return { accounts, actions, remaining: 0, unavailable: [] };
     }));
     const results = settled.flatMap(r => r.status === "fulfilled" && r.value ? [r.value] : []);
     const failure = settled.find(r => r.status === "rejected");
     if (failure && (!results.length || ctx.abortSignal.aborted)) throw failure.reason;
+    const remaining = results.reduce((sum, r) => sum + (r.remaining ?? 0), 0);
     return {
       accounts: results.flatMap<Row>(r => r.accounts), actions: results.flatMap<Row>(r => r.actions),
-      unavailable: providers.filter((_, i) => settled[i].status === "rejected"),
+      ...(remaining > 0 && { remaining }),
+      unavailable: [...providers.filter((_, i) => settled[i].status === "rejected"), ...results.flatMap(r => r.unavailable)],
     };
   }
 
@@ -96,9 +114,15 @@ export function discovery(d: Dispatch, scheduled: boolean, aisaConfigured = true
         targetId, overrides: await toolPolicyStore({ organizationId: orgId, source, targetId }).list(),
       })));
     }
+    // Read each server once for all of its tools.
+    const custom = new Map((await Promise.all((["mcp", "custom_api"] as const).map(async source => {
+      const actionIds = input.actionIds.filter(id => actionSource(id) === source);
+      return actionIds.length ? rows((await d.run(source + "_describe", { actionIds }, ctx)).actions) : [];
+    }))).flat().map(action => [action.actionId, action]));
     const available = new Map<Service, ReturnType<typeof policies>>();
     const actions = await Promise.all(input.actionIds.map(async actionId => {
       const source = actionSource(actionId);
+      if (source === "mcp" || source === "custom_api") return custom.get(actionId)!;
       if (source === "oomol") {
         const { action } = await d.run("connector_get_action", { actionId }, ctx) as { action: Row };
         const service = String(action.service);
