@@ -6,7 +6,7 @@ summary: Prüfen Sie Teamguthaben, Tarif und Verbrauch in der Abrechnung oder im
 
 ## Überblick
 
-Alle im Team teilen sich ein Prepaid-Guthaben. Modellantworten, Tools, WhatsApp-Transkriptionen, Nachrichtenvorschläge, kostenpflichtige AIsa-Aufrufe (Daten, Bilder und Videos zum Selbstkostenpreis), Automatisierungen, [Agentenvorschauen](event-triggers.md), [eigene Prüfungen](proactive-updates.md) und die Prüfung [neuer Slack-Beiträge](channel-slack.md) kosten Credits. [Skripte](event-triggers.md) und ihre Vorschau sind kostenlos. Lange Chats und große Dateien kosten mehr.
+Alle im Team teilen sich ein Prepaid-Guthaben. Modellantworten, Tools, WhatsApp-Transkriptionen, Nachrichtenvorschläge, kostenpflichtige AIsa-Aufrufe (Daten, Bilder, Videos und [Social-Media-Beiträge](social-media.md) zum Selbstkostenpreis), Automatisierungen, [Agentenvorschauen](event-triggers.md), [eigene Prüfungen](proactive-updates.md) und die Prüfung [neuer Slack-Beiträge](channel-slack.md) kosten Credits. [Skripte](event-triggers.md) und ihre Vorschau sind kostenlos. Lange Chats und große Dateien kosten mehr.
 
 Jedes Konto kann einmal Startguthaben erhalten. Einige Domains für Wegwerf-, Alias- und Weiterleitungsadressen sind ausgeschlossen. Pro IP-Adresse kann innerhalb von 24 Stunden nur ein neues Team das Angebot erhalten. Bei Firmen- oder Hochschul-Domains erhält es nur die erste Person, die es einlöst. Kollegen können diesem Team weiterhin beitreten. Für öffentliche Anbieter wie Gmail oder Outlook gilt das nicht. Sie können trotzdem ein Team erstellen. Es bleibt ohne Startguthaben, aber Ihr Konto kann das Angebot später für ein anderes Team nutzen.
 
@@ -40,7 +40,7 @@ Kostenlose Teams nutzen Claude Sonnet 5.6. Ein Upgrade auf Team schaltet die [Mo
 ## Grenzen
 
 - Bei null stoppt Waka beim nächsten Schritt, auch Guthabenfragen pausieren. Admins erhalten einen Abrechnungslink (außer in Teams), Mitglieder einen Ansprechpartner. Chats laufen nach Aufladung [automatisch weiter](top-ups.md), wenn angekündigt. Die Abrechnung nennt Ihre gestoppten Anfragen und zählt fremde. Geplante Läufe entfallen mit Nachricht an den Ersteller. Pausierte Ereignisaufträge manuell fortsetzen.
-- Bis 0,50 US-Dollar ohne automatische Kartenaufladung läuft nur eine Anfrage zugleich. Offene Aufträge wie Videos reservieren Credits.
+- Bis 0,50 US-Dollar ohne automatische Kartenaufladung läuft nur eine Anfrage zugleich. Offene Aufträge wie Videos und geplante Beiträge reservieren Credits.
 - Bei offener Verlängerung gelten 10 % der Monatsmenge (maximal 25 US-Dollar) für bis zu 7 Tage. Die Abrechnung zeigt die Frist. Zahlung stellt Rest und Laufzeit wieder her, sonst verfällt das vorläufige Guthaben. Teilweise Erstattungen oder Streitfälle begrenzen den Rest auf den unbetroffenen Anteil. Bei vollständigen sowie stornierten oder uneinbringlichen Rechnungen entfällt er.
 - Ein offenes oder aktives Stripe-Abo oder unbezahltes Pix-Upgrade blockiert die Teamlöschung, auch über das einzige Adminkonto. Zuerst in der Abrechnung kündigen. Siehe [Datenschutz](data-and-privacy.md).
 - Standardpause nach 25 Minuten. Genehmigen Sie die Fortsetzung oder stoppen Sie. Modellkostenlimits je Anfrage und Gespräch sind zunächst aus. Betreiber können das ändern. [Freigaben](approvals.md) gewähren weder Guthaben noch kostenpflichtige Abfragen.

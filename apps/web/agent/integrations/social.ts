@@ -12,6 +12,7 @@ import { chatAudience, liveInternalSlackChat, turnChatAudience } from "../lib/ch
 import { claimReview, reviewedApproval, reviewResponse } from "../lib/reviewed-change";
 import { memberLocale } from "../lib/connector-sign-in";
 import { externalOutput, SEARCH_INLINE_RESULT_CHARS, summarizeResult, type OutputSession } from "../lib/external-output";
+import { prepareSocialCharge } from "../lib/social-billing";
 import { socialApprovalPrompt, socialDisconnectPrompt, socialPlatformName, type CardAccount, type SocialPrice } from "../lib/social-approval-copy";
 import {
   parseStoredPost,
@@ -413,15 +414,24 @@ export function socialTools(env: NodeJS.ProcessEnv = process.env, session?: Outp
         }
         const base = { operationId: op.operationId };
         try {
-          const { httpStatus, body } = await socialRequest(config, {
+          const charge = await prepareSocialCharge({
+            config, auth: ctx.session.auth, sessionId: ctx.session.id, turnId: ctx.session.turn?.id, callId: ctx.callId, orgId: owner.orgId, profileId: owner.profileId,
+            call, stored: checked.stored, paidRemoval: checked.price?.kind === "removal", signal: ctx.abortSignal,
+          });
+          const answer = await socialRequest(config, {
             method: op.method, path: call.path, query: call.query, body: call.body,
             maxPriceMicros: change ? checked.maxPriceMicros : null, change, orgId: owner.orgId, signal: ctx.abortSignal,
+          }).catch(async (error) => {
+            await charge?.finish(null, error);
+            throw error;
           });
+          await charge?.finish(answer);
+          const { httpStatus, body } = answer;
           const postId = call.post ? parseStoredPost(body)?.id ?? call.pathParams.postId : undefined;
           const read = postId ? ` Read the post (${postId}) to see each platform's outcome.` : "";
           const hint = httpStatus === 202
             ? `AIsa accepted it and finishes in the background.${read}`
-            : httpStatus === 207 ? `Some platforms failed.${read} Retry the failed ones only if the member asks.` : undefined;
+            : httpStatus === 207 ? `Some platforms failed.${read} AIsa never retries a paid post: if the member asks to try again, create a new post for only the failed platforms.` : undefined;
           return { ok: true, ...base, effect: call.effect, httpStatus, ...(hint && { hint }), result: body };
         } catch (error) {
           if (!(error instanceof AisaApiError)) throw error;

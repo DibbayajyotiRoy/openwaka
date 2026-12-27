@@ -6,7 +6,7 @@ summary: Consulte o saldo da equipe, o plano e o uso de créditos em Cobrança o
 
 ## O que faz
 
-A equipe divide um saldo pré-pago em todos os apps. Respostas do modelo, ferramentas, transcrição de áudios do WhatsApp, sugestões, chamadas pagas da AIsa (dados, imagens e vídeos pelo custo real), automações, [prévias do agente](event-triggers.md), [verificações da Waka](proactive-updates.md) e análises de [posts no Slack](channel-slack.md) consomem créditos. Execuções e prévias de [scripts](event-triggers.md) são grátis. Conversas longas e arquivos grandes custam mais.
+A equipe divide um saldo pré-pago em todos os apps. Respostas do modelo, ferramentas, transcrição de áudios do WhatsApp, sugestões, chamadas pagas da AIsa (dados, imagens, vídeos e [posts em redes sociais](social-media.md) pelo custo real), automações, [prévias do agente](event-triggers.md), [verificações da Waka](proactive-updates.md) e análises de [posts no Slack](channel-slack.md) consomem créditos. Execuções e prévias de [scripts](event-triggers.md) são grátis. Conversas longas e arquivos grandes custam mais.
 
 Cada conta recebe créditos iniciais uma vez. Alguns domínios de e-mail temporário, alias ou redirecionamento ficam de fora. Só uma equipe nova por IP pode receber a oferta em 24 horas. Em domínios de empresa ou escola, só a primeira pessoa a resgatar recebe. Colegas ainda podem entrar nessa equipe. E-mails públicos, como Gmail ou Outlook, não têm esse limite. Você ainda pode criar uma equipe. Se ela ficar de fora por esses motivos, não receberá a oferta depois, mas a conta mantém a chance de usá-la em outra equipe.
 
@@ -40,7 +40,7 @@ Equipes no plano grátis usam Claude Sonnet 5.6. Fazer upgrade para o plano Team
 ## Limites
 
 - A zero, até consultas de saldo param. A Waka para no próximo passo. Admins recebem um link de cobrança (exceto no Teams) e membros veem quem procurar. Chats [retomam sozinhos](top-ups.md) após a recarga se o aviso disser isso. Cobrança lista seus pedidos interrompidos e conta os dos colegas. Execuções agendadas são puladas sem reposição e o criador recebe aviso. Retome manualmente automações de eventos pausadas.
-- Até US$ 0,50 sem recarga automática por cartão, só roda um pedido por vez. Trabalhos pendentes, como vídeos, reservam créditos.
+- Até US$ 0,50 sem recarga automática por cartão, só roda um pedido por vez. Trabalhos pendentes, como vídeos, e posts agendados reservam créditos.
 - Renovação em aberto libera 10% da cota (até US$ 25) por até 7 dias. Cobrança mostra o prazo. Pagar restaura o restante e a validade. Sem pagamento, o saldo temporário vence. Reembolsos e contestações parciais limitam o saldo à parte intacta. Se totais, ou se a fatura for anulada ou incobrável, o saldo é retirado.
 - Assinatura Stripe pendente ou ativa ou upgrade Pix em aberto impede excluir a equipe, inclusive pela conta do único admin. Cancele em Cobrança. Veja [Dados e privacidade](data-and-privacy.md).
 - A pausa padrão ocorre após 25 minutos. Aprove para continuar ou pare. Limites de gasto do modelo por pedido e conversa vêm desligados. O operador pode ajustar tudo. [Aprovar](approvals.md) não dá créditos nem autoriza consultas pagas.

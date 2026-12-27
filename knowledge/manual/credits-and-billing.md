@@ -13,7 +13,7 @@ ownerDoc: docs/billing.md
 
 ## What it does
 
-The team shares prepaid credits across chat apps. Model replies, tool steps, WhatsApp voice transcription, suggested messages, paid AIsa calls (data, images and video at cost), automations, [agent previews](event-triggers.md), [proactive checks](proactive-updates.md) and checks of [new Slack posts](channel-slack.md) use credits. [Script](event-triggers.md) runs and previews are free. Longer chats and larger files cost more.
+The team shares prepaid credits across chat apps. Model replies, tool steps, WhatsApp voice transcription, suggested messages, paid AIsa calls (data, images, video and [social posts](social-media.md) at cost), automations, [agent previews](event-triggers.md), [proactive checks](proactive-updates.md) and checks of [new Slack posts](channel-slack.md) use credits. [Script](event-triggers.md) runs and previews are free. Longer chats and larger files cost more.
 
 Each account can claim starter credits once. Some alias, forwarding and disposable email domains are excluded. Only one new team per IP address can qualify in 24 hours. At a company or school email domain, only the first person to claim gets them. Colleagues can still join that team. Public mail such as Gmail or Outlook has no such limit. You can still create a team. A team excluded by these checks stays ineligible, but your account keeps its chance to claim later.
 
@@ -47,7 +47,7 @@ Free teams use Claude Sonnet 5.6. Upgrading to Team unlocks [model choice](model
 ## Limits and boundaries
 
 - At zero, Waka pauses even balance checks. Work stops at the next step. Admins see a Billing link (except in Teams), members see whom to ask. Chats [resume automatically](top-ups.md) after funding if the notice says so. **Stopped requests** lists yours and counts colleagues’. Scheduled runs are skipped permanently and the creator is notified. Resume paused event automations manually.
-- At US$0.50 or less without automatic card top-up, one request runs at a time. Unfinished jobs such as videos reserve credits.
+- At US$0.50 or less without automatic card top-up, one request runs at a time. Unfinished jobs such as videos, and scheduled posts, reserve credits.
 - An unpaid renewal grants 10% of monthly credits (up to US$25) for up to 7 days. Billing shows the deadline. Payment restores the remainder and full validity. Otherwise unused temporary credits expire. Partial refunds or disputes cap remaining credits at the unaffected share. Full refunds or disputes, voids and uncollectible invoices remove them.
 - A pending or active Stripe subscription or unpaid Pix upgrade invoice blocks team deletion, even through solo admin deletion. Cancel in Billing first. See [Data and privacy](data-and-privacy.md).
 - Waka normally pauses at 25 minutes. Choose **Approve** to continue or **Stop**. Model spending limits per request and conversation are off by default. Operators can change these settings. [Approval](approvals.md) adds no credits or permission for paid lookups.
