@@ -35,6 +35,8 @@ import {
   SEND_MODE_KEY, alternateSend, longPasteFile, nextQueued, preferredMode, queuedUser, restorePaste, withSteers,
   type QueuedMessage, type SendMode,
 } from "@/lib/web-chat-queue";
+import { isComposing, isSendShortcut, shortcutLabel } from "@/lib/shortcuts";
+import { useApple } from "@/hooks/use-apple";
 import { useWorkbenchOrg } from "@/components/workbench-state";
 import { trackProductEvent } from "@/lib/analytics/product-client";
 import type { ChatAppId } from "@/lib/chat-apps";
@@ -249,6 +251,7 @@ function ChatConversation({ initialMessages, initialRunning, chatApps, jobId, ti
   const thread = conversation ?? "chat";
   const main = !place;
   const { t, locale } = useLocale();
+  const apple = useApple();
   const { orgId } = useWorkbenchOrg();
   const [nextStepSend] = React.useState(() => new NextStepSend());
   function confirmNextStep(id: string) {
@@ -958,7 +961,7 @@ function ChatConversation({ initialMessages, initialRunning, chatApps, jobId, ti
                 setDismissed(false);
               }}
               onKeyDown={(event) => {
-                if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+                if (isComposing(event.nativeEvent)) return;
                 if (matches.length && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
                   event.preventDefault();
                   const next = event.key === "ArrowDown" ? (selected + 1) % matches.length
@@ -971,7 +974,7 @@ function ChatConversation({ initialMessages, initialRunning, chatApps, jobId, ti
                   setDismissed(true);
                   return;
                 }
-                const choice = matches[selected] ?? (prefix ? matches[0] : undefined);
+                const choice = isSendShortcut(event.nativeEvent) ? undefined : matches[selected] ?? (prefix ? matches[0] : undefined);
                 if (choice && (event.key === "Enter" || event.key === "Tab") && !event.shiftKey) {
                   event.preventDefault();
                   complete(choice);
@@ -1016,6 +1019,8 @@ function ChatConversation({ initialMessages, initialRunning, chatApps, jobId, ti
               type="submit"
               disabled={stopping || (!draft.trim() && !attachments.files.length) || attachments.blocked}
               aria-label={running ? `${t("chatSend")} · ${t(mode === "queue" ? "chatQueue" : "chatSteer")}` : t("chatSend")}
+              title={`${t("chatSend")} · ${shortcutLabel("Enter", apple)}`}
+              aria-keyshortcuts={apple ? "Meta+Enter" : "Control+Enter"}
               className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:bg-muted disabled:text-subtle-foreground"
             >
               <ArrowUp aria-hidden className="size-[18px]" strokeWidth={2.25} />

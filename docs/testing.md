@@ -352,6 +352,8 @@ pnpm e2e web-smoke --list        # list tests without starting the stack
 
 Run `WAKA_E2E_BROWSER=firefox pnpm e2e web-connector-sharing --report` to follow one account from private to shared to team and back as the member who connected it, a chosen teammate, another member and an admin, on desktop and in Chinese at 375 px. The [spec](../scripts/e2e/specs/web-connector-sharing.spec.mjs) copies its screenshots to `/tmp/openwaka-connector-sharing-screenshots/`. [Sharing tests](../apps/web/lib/api/connector-sharing.test.ts) cover the same roles across the API, direct chats, shared rooms and scheduled tasks.
 
+Run `pnpm e2e web-shortcuts --report` for [keyboard shortcuts](../scripts/e2e/specs/web-shortcuts.spec.mjs): the quick switcher, sending and the sidebar as macOS, Windows and Linux, with input method composition. Per-system unit tests: [macOS](../apps/web/lib/shortcuts.mac.test.ts), [Windows](../apps/web/lib/shortcuts.windows.test.ts), [Linux](../apps/web/lib/shortcuts.linux.test.ts).
+
 Run `pnpm e2e web-connector-watch` to check the [requests offered after an account is added](integrations.md#connecting-an-account): popup and full-page sign-in, English and Chinese, desktop and 375 px, and every case that must offer nothing. [Connector tool tests](../apps/web/agent/lib/integration-tools.test.ts) cover the same offer in chat.
 
 Run `pnpm e2e web-google-comments --report` to follow [requests in Google comments](google-comments.md) against a fake Google Drive: the switch, an answer, a change approved in web chat, and an answer reviewed before it goes into a file that outsiders can open.

@@ -11,6 +11,7 @@ import { goalsWaiting, useGoals } from "@/hooks/use-goals";
 import { unreadWaiting } from "@/lib/activity-feed";
 import { ArrowLeft, Building2, CalendarDays, Folder, GraduationCap, Inbox, Lock, MessageCircle, Plug, Smartphone, Target, User, Users, Wallet } from "lucide-react";
 import { OrgSwitcher } from "@/components/org-switcher";
+import { QuickSwitcher } from "@/components/quick-switcher";
 import { SETUP_HREF, SetupCard, SetupEntry, useSetupStatus } from "@/components/setup-card";
 import { RAIL_INSET, RailLink } from "@/components/sidebar-rail";
 import { SkillsSidebarContent } from "@/components/skills-sidebar";
@@ -214,10 +215,13 @@ export function SettingsNav({ pathname, items = SETTINGS_NAV }: { pathname: stri
 }
 
 /** Where a menu item leads. Until setup's required steps are done, a page they open leads to setup. */
-function useNavTarget(item: NavItemConfig) {
-  const { setupRequired } = useWorkbenchOrg();
+function navTarget(item: NavItemConfig, setupRequired: boolean) {
   const locked = setupRequired && !openDuringSetup(item.href);
   return { locked, href: locked ? SETUP_HREF : item.href };
+}
+
+function useNavTarget(item: NavItemConfig) {
+  return navTarget(item, useWorkbenchOrg().setupRequired);
 }
 
 function NavLock() {
@@ -418,8 +422,11 @@ function ShellFrame({ pathname, settings, children, billing, communityUrl }: { p
   const skillsPage = isSkillsPath(pathname);
   const goalPage = pathname === "/goals" || pathname.startsWith("/goals/");
   const { orgId, setupRequired, goals, activity } = useWorkbenchOrg();
-  const mainNav = <MainNav pathname={pathname} items={NAV_CONFIG.filter((item) => (goals || item.key !== "goals") && (activity || item.key !== "activity"))} />;
-  const settingsNav = <SettingsNav pathname={pathname} items={billing ? SETTINGS_NAV : SETTINGS_NAV.filter((item) => item.key !== "billing")} />;
+  const mainItems = NAV_CONFIG.filter((item) => (goals || item.key !== "goals") && (activity || item.key !== "activity"));
+  const settingsItems = billing ? SETTINGS_NAV : SETTINGS_NAV.filter((item) => item.key !== "billing");
+  const mainNav = <MainNav pathname={pathname} items={mainItems} />;
+  const settingsNav = <SettingsNav pathname={pathname} items={settingsItems} />;
+  const switcher = <QuickSwitcher orgId={orgId} pages={[...mainItems, ...settingsItems].map((item) => ({ key: item.key, name: t(item.titleKey), icon: item.icon, ...navTarget(item, setupRequired) }))} />;
   // The skills list reads ?file= from the URL and needs a Suspense boundary.
   const skillsList = <React.Suspense fallback={null}><SkillsSidebarContent /></React.Suspense>;
   const setup = useSetupStatus(pathname, billing !== null);
@@ -433,6 +440,7 @@ function ShellFrame({ pathname, settings, children, billing, communityUrl }: { p
     <>
       {/* While setup holds an admin they go back to it after each step, and it shows what the step brought. */}
       {orgId && setup.rewards && !setupRequired ? <RewardToasts orgId={orgId} rewards={setup.rewards} /> : null}
+      {isMobile ? switcher : null}
       <Sidebar collapsible="offcanvas">
         {isMobile ? (
           <>
@@ -450,7 +458,7 @@ function ShellFrame({ pathname, settings, children, billing, communityUrl }: { p
           </>
         ) : (
           <nav aria-label={t("navLabel")} className="flex min-h-0 flex-1 flex-col">
-            <SidebarHeader className={cn("pt-3 pb-2", RAIL_INSET)}><OrgSwitcher /></SidebarHeader>
+            <SidebarHeader className={cn("pt-3 pb-2", RAIL_INSET)}><OrgSwitcher />{switcher}</SidebarHeader>
             <div aria-hidden className="mx-3 h-px shrink-0 bg-sidebar-border" />
             {/* On a short screen only this part scrolls. A scrollbar that takes room narrows the items instead of covering them. */}
             <SidebarContent className={cn("scroll-py-2 gap-0.5 overflow-x-hidden py-2 [scrollbar-color:var(--input-hover)_transparent] [scrollbar-width:thin]", RAIL_INSET)}>{mainNav}</SidebarContent>

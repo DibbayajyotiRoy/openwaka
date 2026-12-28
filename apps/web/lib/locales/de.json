@@ -635,6 +635,8 @@
   "navSettings": "Einstellungen",
   "navSettingsShort": "Optionen",
   "navLabel": "Navigation",
+  "quickSwitcher": "Zu einer Seite springen",
+  "quickSwitcherEmpty": "Keine passende Seite",
   "navBackToWaka": "Zurück zu Waka",
   "adminsOnly": "Nur für Admins",
   "orgSwitcherLabel": "Aktuelles Team",

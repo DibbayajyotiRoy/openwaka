@@ -6,7 +6,7 @@ summary: Ein Rundgang durch die Waka-Web-Konsole: jede Seite der Seitenleiste un
 
 ## Überblick
 
-Im Browser mit Waka chatten. Die Seitenleiste führt zur Arbeit, Optionen ganz unten zu den Einstellungen. In der schmalen Leiste am Computer heißen Automatisierungen Abläufe und Integrationen Tools. Am Handy öffnet das Zahnrad neben Ihrem Namen die Einstellungen.
+Im Browser mit Waka chatten. Die Seitenleiste führt zur Arbeit, Optionen ganz unten zu den Einstellungen. In der schmalen Leiste am Computer heißen Automatisierungen Abläufe und Integrationen Tools. Am Handy öffnet das Zahnrad neben Ihrem Namen die Einstellungen. Mit Command/Strg+K können Sie [zu einer Seite springen](web-chat.md).
 
 - Chat: Ihr privater Webchat im aktuellen Team.
 - [Aktivität](activity.md): was auf Sie wartet, etwa Freigaben und nicht abgeschlossene geplante Automatisierungen.

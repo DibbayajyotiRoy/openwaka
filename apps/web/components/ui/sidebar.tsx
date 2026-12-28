@@ -7,6 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
 import { useIsMobile } from "@/hooks/use-mobile"
+import { isApple, isShortcut } from "@/lib/shortcuts"
 import { useOptionalLocale } from "@/lib/i18n"
 import { Button } from "@/components/ui/button"
 import {
@@ -94,10 +95,7 @@ function SidebarProvider({
   // Adds a keyboard shortcut to toggle the sidebar.
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.key === SIDEBAR_KEYBOARD_SHORTCUT &&
-        (event.metaKey || event.ctrlKey)
-      ) {
+      if (isShortcut(event, SIDEBAR_KEYBOARD_SHORTCUT, isApple(navigator.platform))) {
         event.preventDefault()
         toggleSidebar()
       }

@@ -6,7 +6,7 @@ summary: Um tour pelo console web da Waka: cada página da barra lateral e de "C
 
 ## O que faz
 
-Converse pelo navegador. Use a barra lateral para trabalhar e Ajustes, no fim dela, para abrir as configurações. No celular, toque na engrenagem ao lado do seu nome.
+Converse pelo navegador. Use a barra lateral para trabalhar e Ajustes, no fim dela, para abrir as configurações. No celular, toque na engrenagem ao lado do seu nome. Command/Ctrl+K permite [ir para uma página](web-chat.md).
 
 - Chat: conversa privada na web na equipe atual.
 - [Atividade](activity.md): o que depende de você, como aprovações e automações por horário não concluídas.

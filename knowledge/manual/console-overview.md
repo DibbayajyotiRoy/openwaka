@@ -13,7 +13,7 @@ ownerDoc: docs/architecture.md
 
 ## What it does
 
-Use the sidebar for work and Settings below (on phones, the gear by your name).
+Use the sidebar for work and Settings below (on phones, the gear by your name). Command+K or Ctrl+K [opens any page](web-chat.md).
 
 Main pages:
 
@@ -47,7 +47,7 @@ Switch or create teams from the top menu, subject to [early access](early-access
 ## How to use it
 
 - Profile → Department: choose yours for this team; it saves at once. Not set clears it. Only you can read or change it, also in one-to-one chat. It changes no access or sharing.
-- Profile → Avatar: upload or replace a PNG, JPEG, WebP or GIF up to 10 MB and 40 million pixels. Waka makes a small centered square from the first frame. Remove restores your initial. Teammates see it in the signed-in web app. See [Data and privacy](data-and-privacy.md).
+- Profile → Avatar: upload or replace a PNG, JPEG, WebP or GIF up to 10 MB and 40 million pixels. Waka crops the first frame to a square. Remove restores your initial. Teammates see it in the signed-in web app. See [Data and privacy](data-and-privacy.md).
 - Chat apps: everyone connects and disconnects only their own accounts. Only admins connect Slack. **Manage** has settings and Disconnect.
 - In Chat apps, a Waka admin who is a Microsoft Teams or Global admin can connect one organization and download the [Teams pilot](channel-teams.md) package. Configure the bot. Install or update asks consent for message access. Install or update the personal app for private files. Admins manage shared files, auto-join (on by default), Teams access and channel models.
 - Automations: everyone manages their own personal ones and can pause a scheduled team one. Other changes to a team automation need its creator or an admin.
@@ -61,7 +61,7 @@ Switch or create teams from the top menu, subject to [early access](early-access
 
 ## Limits and boundaries
 
-- **Help and feedback**, when shown at the menu’s bottom, opens the official Slack community for everyone.
+- **Help and feedback**, if shown, opens the official Slack community.
 - Web chat takes text and files up to 100 MB each. Voice recordings are transcribed only in WhatsApp.
 - You see this team only.
 - Your operator sets up WhatsApp, Telegram, iMessage and the Slack app outside the console. Unconfigured apps say "Not available yet — ask your admin".
