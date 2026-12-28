@@ -207,6 +207,13 @@ For [early access](auth-and-teams.md#early-access-applications), compare submitt
 | `waka_early_access_email` | Explicit send attempt: `outcome` (sent, failed). A resend is a new attempt, never an automatic retry. |
 | `waka_early_access_blocked` | Denied creation or blocked onboarding page request: `entry_point` (team_creation, slack_install, onboarding). Reloading the blocked page counts again; it is not a unique-person count. |
 | `waka_early_access_granted` | Committed $200 grant, once per team, no custom properties. |
+| `waka_approval_opened` | Server-rendered welcome request: `link_state` (valid, expired, used, unknown). Anonymous aggregate, no team or applicant identity. Each request counts, including scanners and reloads. |
+| `waka_approval_animation` | Browser celebration settled: `outcome` (finished, skipped), `reason` (played, input, return, reduced_motion), `replay` (boolean). One outcome per playback; ticket replays count separately. No team. |
+| `waka_approval_wrong_account` | Browser shows the wrong-account state. No custom fields or team. Reloads count again. |
+
+Approval activation reuses `waka_sign_in_started` with `entry_point=welcome` and the selected `method`. `waka_early_access_granted` is the committed team-creation outcome; rejected creation produces no grant event. Opened-to-started-to-granted counts answer where applicants leave activation, without storing a link token, email, company or task. Anonymous aggregate opens cannot identify individual abandonment. Welcome pages send no referrer, opt out of indexing and suppress token-bearing request logs; trace URL scrubbing also removes welcome tokens. Analytics failures never affect activation.
+
+Account creation through approval uses the ordinary `waka_signed_up` profile, consented click attribution and registration-cookie rules. Neither the event nor the cookie carries approval content. The Meta browser pixel remains disabled on `/welcome` by the private-link rule.
 
 For Files, the product question is whether members request saved downloads without going through chat. The page reuses `waka_result_action`, with `surface=files`, `action=download`, `object_kind=file` and `evidence=requested`. The browser alone counts each link activation, including repeated presses, for the signed-in account and the team on that page; SDK retries retain the event ID. There is no second custom event for opening the page. No filename, path, cursor, content or space label is sent. Native downloads do not report completion, cancellation or an HTTP refusal back to the page, so the event claims no successful save or failure outcome; leaving without a press is not a confirmed abandonment. With capture disabled or unavailable, downloads still work.
 
